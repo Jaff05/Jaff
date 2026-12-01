@@ -3,14 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hem – Minsida</title>
+  <title>Dashboard – Node</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <svg id="edges" aria-hidden="true"><path id="e1"/><path id="e2"/></svg>
 
   <main id="canvas">
-    <section class="node" id="n-server" style="left:80px;top:90px">
+    <header class="canvas-topbar">
+      <div class="brand">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12.1V21"/></svg></span>
+        <span>Node Console</span>
+      </div>
+      <div class="canvas-meta"><span class="live-dot"></span> Alla system operativa <span>·</span> EU West</div>
+    </header>
+
+    <section class="node" id="n-server" style="left:9%;top:24%">
       <div class="node-head">
         <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div>
         <div><div class="node-title">Webbserver</div><div class="node-sub">Node.js · Express</div></div>
@@ -20,96 +28,141 @@
       <i class="port r"></i>
     </section>
 
-    <section class="node" id="n-auth" style="left:80px;top:300px">
+    <section class="node" id="n-auth" style="left:9%;top:59%">
       <i class="port l"></i>
       <div class="node-head">
         <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <div><div class="node-title">Inloggning</div><div class="node-sub">bcrypt · JWT i cookie</div></div>
+        <div><div class="node-title">Autentisering</div><div class="node-sub">bcrypt · JWT i cookie</div></div>
       </div>
       <div class="node-stats"><span>Session <b>8 h</b></span><span>Försök <b>10 / 15 min</b></span></div>
       <i class="port r"></i>
     </section>
 
-    <section class="node" id="n-db" style="left:480px;top:200px">
+    <section class="node" id="n-db" style="left:53%;top:40%">
       <i class="port l"></i>
       <div class="node-head">
         <div class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
-        <div><div class="node-title">Primary Database</div><div class="node-sub">Supabase · tabellen app_users</div></div>
+        <div><div class="node-title">Primary Database</div><div class="node-sub">Supabase · app_users</div></div>
+        <span class="node-badge">Healthy</span>
       </div>
-      <div class="node-stats"><span>RLS <b>på</b></span><span>Åtkomst <b>service_role</b></span></div>
+      <div class="node-stats"><span>Region <b>West EU</b></span><span>RLS <b>Aktiverat</b></span></div>
     </section>
+    <div class="canvas-hint">Dra noderna för att flytta dem · Klicka på en flik för mer information</div>
   </main>
 
-  <div class="panel" id="panel" role="tabpanel"></div>
+  <aside class="panel" id="panel" role="tabpanel" aria-live="polite"></aside>
 
-  <nav class="rail" role="tablist" aria-orientation="vertical" aria-label="Flikar">
-    <button class="tab" role="tab" data-tab="oversikt" data-label="Översikt" aria-selected="false" aria-label="Översikt">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+  <nav class="rail" role="tablist" aria-orientation="vertical" aria-label="Huvudmeny">
+    <div class="rail-heading">Workspace</div>
+    <button class="tab" role="tab" data-tab="oversikt" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Översikt</span>
     </button>
-    <button class="tab" role="tab" data-tab="noder" data-label="Noder" aria-selected="false" aria-label="Noder">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6.8l7 4M8.5 17.2l7-4"/></svg>
+    <button class="tab" role="tab" data-tab="noder" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6.8l7 4M8.5 17.2l7-4"/></svg><span>Noder</span>
+    </button>
+    <button class="tab" role="tab" data-tab="databas" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Databas</span>
     </button>
     <div class="spacer"></div>
-    <button class="tab" role="tab" data-tab="konto" data-label="Konto" aria-selected="false" aria-label="Konto">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    <div class="rail-divider"></div>
+    <button class="tab" role="tab" data-tab="konto" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Konto</span>
     </button>
+    <div class="rail-footer"><span class="avatar">NC</span><div>Node Console<small>Personligt workspace</small></div></div>
   </nav>
 
   <script>
     const $ = (s) => document.querySelector(s);
     const nodes = ['n-server', 'n-auth', 'n-db'].map((id) => document.getElementById(id));
 
-    /* Kopplingar */
     function edge(pathEl, a, b) {
       const pa = a.querySelector('.port.r').getBoundingClientRect();
       const pb = b.querySelector('.port.l').getBoundingClientRect();
       const x1 = pa.left + 4, y1 = pa.top + 4, x2 = pb.left + 4, y2 = pb.top + 4;
-      const dx = Math.max(60, Math.abs(x2 - x1) / 2);
+      const dx = Math.max(55, Math.abs(x2 - x1) / 2);
       pathEl.setAttribute('d', `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`);
     }
-    const draw = () => { edge($('#e1'), nodes[0], nodes[1]); edge($('#e2'), nodes[1], nodes[2]); };
+    const draw = () => {
+      edge($('#e1'), nodes[0], nodes[1]);
+      edge($('#e2'), nodes[1], nodes[2]);
+    };
 
-    /* Dra noder */
     nodes.forEach((n) => {
       n.querySelector('.node-head').addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
         const ox = e.clientX - n.offsetLeft, oy = e.clientY - n.offsetTop;
-        n.setPointerCapture(e.pointerId); n.classList.add('drag');
+        n.setPointerCapture(e.pointerId);
+        n.classList.add('drag');
         const move = (ev) => {
-          n.style.left = Math.max(0, ev.clientX - ox) + 'px';
-          n.style.top = Math.max(0, ev.clientY - oy) + 'px';
+          n.style.left = Math.max(0, Math.min($('#canvas').clientWidth - n.offsetWidth, ev.clientX - ox)) + 'px';
+          n.style.top = Math.max(58, Math.min($('#canvas').clientHeight - n.offsetHeight, ev.clientY - oy)) + 'px';
           draw();
         };
-        const up = () => { n.classList.remove('drag'); n.removeEventListener('pointermove', move); n.removeEventListener('pointerup', up); };
-        n.addEventListener('pointermove', move); n.addEventListener('pointerup', up);
+        const up = () => {
+          n.classList.remove('drag');
+          n.removeEventListener('pointermove', move);
+          n.removeEventListener('pointerup', up);
+          draw();
+        };
+        n.addEventListener('pointermove', move);
+        n.addEventListener('pointerup', up);
+        n.addEventListener('pointercancel', up, { once: true });
       });
     });
-    addEventListener('resize', draw); draw();
+    addEventListener('resize', draw);
+    requestAnimationFrame(draw);
 
-    /* Flikar till höger */
     const panel = $('#panel'), tabs = [...document.querySelectorAll('.tab')];
     const views = {
-      oversikt: () => `<h2>Översikt</h2><p>Dra i noderna för att flytta dem.</p>
-        <div class="row"><span>Status</span><span>Inloggad</span></div>
-        <div class="row"><span>Session</span><span>8 timmar</span></div>
-        <div class="row"><span>Databas</span><span>Supabase</span></div>`,
-      noder: () => `<h2>Noder</h2><ul class="list">${nodes.map((n) =>
-        `<li><button data-focus="${n.id}">${n.querySelector('.node-title').textContent}</button></li>`).join('')}</ul>`,
-      konto: () => `<h2>Konto</h2><p>Du är inloggad. Sessionen avslutas automatiskt efter 8 timmar.</p>
-        <button class="btn ghost" id="out">Logga ut</button>`,
+      oversikt: () => `<h2>Översikt</h2><p class="panel-intro">Status för din applikation och dess tjänster.</p>
+        <div class="section-label">Systemstatus</div>
+        <div class="row"><span>Webbserver</span><span class="status-value">● Online</span></div>
+        <div class="row"><span>Autentisering</span><span class="status-value">● Aktiv</span></div>
+        <div class="row"><span>Databas</span><span class="status-value">● Ansluten</span></div>
+        <div class="section-label">Miljö</div>
+        <div class="row"><span>Plattform</span><span>Node.js</span></div>
+        <div class="row"><span>Databasleverantör</span><span>Supabase</span></div>
+        <div class="row"><span>Region</span><span>West EU</span></div>`,
+      noder: () => `<h2>Noder</h2><p class="panel-intro">Tjänster som är anslutna i systemet.</p>
+        <ul class="list">${nodes.map((n) => `<li><button data-focus="${n.id}"><span>${n.querySelector('.node-title').textContent}</span><small>Visa nod ↗</small></button></li>`).join('')}</ul>`,
+      databas: () => `<h2>Databas</h2><p class="panel-intro">Primär databas via Supabase.</p>
+        <div class="panel-card"><strong>Primary Database</strong><p>West EU · PostgreSQL · Supabase</p></div>
+        <div class="row"><span>Tabell</span><span>app_users</span></div>
+        <div class="row"><span>Row Level Security</span><span class="status-value">Aktiverat</span></div>
+        <div class="row"><span>Anslutning</span><span class="status-value">Aktiv</span></div>`,
+      konto: () => `<h2>Konto</h2><p class="panel-intro">Hantera din aktiva session.</p>
+        <div class="panel-card"><strong>Inloggad användare</strong><p>Din personliga session är aktiv.</p></div>
+        <div class="row"><span>Sessionstid</span><span>8 timmar</span></div>
+        <button class="btn ghost" id="out">Logga ut</button>`
     };
     function show(name) {
-      const open = panel.classList.contains('open') && panel.dataset.tab === name;
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(!open && t.dataset.tab === name)));
-      if (open) return panel.classList.remove('open');
-      panel.dataset.tab = name; panel.innerHTML = views[name](); panel.classList.add('open');
+      const isOpen = panel.classList.contains('open') && panel.dataset.tab === name;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(!isOpen && t.dataset.tab === name)));
+      if (isOpen) { panel.classList.remove('open'); return; }
+      panel.dataset.tab = name;
+      panel.innerHTML = views[name]();
+      panel.classList.add('open');
     }
     tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
     panel.addEventListener('click', async (e) => {
-      const f = e.target.dataset.focus;
-      if (f) { const n = document.getElementById(f); n.style.borderColor = 'var(--green)'; setTimeout(() => (n.style.borderColor = ''), 900); }
-      if (e.target.id === 'out') { await fetch('/api/logout', { method: 'POST' }); location.href = '/'; }
+      const focusId = e.target.closest('[data-focus]')?.dataset.focus;
+      if (focusId) {
+        const n = document.getElementById(focusId);
+        n.style.borderColor = 'var(--green)';
+        n.scrollIntoView?.({ block: 'nearest' });
+        setTimeout(() => (n.style.borderColor = ''), 900);
+      }
+      if (e.target.id === 'out') {
+        await fetch('/api/logout', { method: 'POST' });
+        location.href = '/';
+      }
     });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') { panel.classList.remove('open'); tabs.forEach((t) => t.setAttribute('aria-selected', 'false')); } });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        panel.classList.remove('open');
+        tabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
+      }
+    });
   </script>
 </body>
 </html>
