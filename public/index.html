@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logga in</title>
+<style>
+  :root{--bg:#f3f1ec;--ink:#1d2430;--muted:#5d6675;--line:#c9c6bd;--accent:#1f4e5f;--accent-ink:#fff;--err:#a3321f;--field:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#141a20;--ink:#eceae4;--muted:#9aa3ae;--line:#323b46;--accent:#7cc4d8;--accent-ink:#0c1a20;--err:#ff9a86;--field:#1c242c}}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:grid;place-items:center;padding:1.5rem}
+  main{width:100%;max-width:22rem;text-align:center}
+  h1{font:600 2.1rem/1.15 "Iowan Old Style",Georgia,serif;margin:0 0 .4rem;letter-spacing:-.01em}
+  p.lead{margin:0 0 2rem;color:var(--muted)}
+  form{display:grid;gap:1.1rem;text-align:left}
+  label{display:grid;gap:.35rem;font-weight:500}
+  input{font:inherit;color:inherit;background:var(--field);border:1.5px solid var(--line);border-radius:.5rem;padding:.8rem .9rem;width:100%}
+  input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  button{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:.5rem;padding:.9rem;cursor:pointer;min-height:3rem}
+  button:disabled{opacity:.6;cursor:wait}
+  #msg{min-height:1.5rem;margin:0;color:var(--err);text-align:center;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Välkommen</h1>
+  <p class="lead">Logga in för att komma vidare.</p>
+  <form id="f" autocomplete="on">
+    <label>Användarnamn<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Lösenord<input name="password" type="password" autocomplete="current-password" required></label>
+    <button id="b" type="submit">Logga in</button>
+    <p id="msg" role="alert"></p>
+  </form>
+</main>
+<script>
+  const f = document.getElementById('f'), b = document.getElementById('b'), msg = document.getElementById('msg');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); msg.textContent = ''; b.disabled = true;
+    try {
+      const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) { location.href = '/hem'; return; }
+      msg.textContent = r.status === 429 ? 'För många försök. Vänta en stund och försök igen.' : (d.error || 'Inloggningen misslyckades.');
+    } catch { msg.textContent = 'Ingen kontakt med servern.'; }
+    b.disabled = false;
+  });
+</script>
+</body>
+</html>
