@@ -5,6 +5,10 @@
 2. **SQL Editor**: klistra in `supabase.sql` och kör.
 3. **Project Settings → API**: kopiera `Project URL` och `service_role`-nyckeln.
 
+## 1b. Projekt
+Kör även `supabase-projekt.sql` i **SQL Editor** (skapar tabellen `projects`).
+Den rör inte `app_users`. Projektsidan finns på `/projekt`.
+
 ## 2. Användare
 Öppna **Table Editor → app_users**. Där lägger du till, ändrar eller tar bort
 användare direkt – kolumnerna `username` och `password` är vanlig text.

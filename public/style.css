@@ -66,3 +66,8 @@ h1{font-size:27px;line-height:1.2;letter-spacing:-.045em;margin:0;font-weight:60
 .profile small{display:block;color:var(--dim);font-size:10px;margin-top:2px}
 @media(max-width:900px){:root{--rail:68px}.rail{align-items:center;padding:18px 8px}.rail-brand{padding:4px 0 24px}.rail-brand span:last-child,.rail-label,.nav-item span,.profile div{display:none}.nav-item{width:44px;justify-content:center;padding:0}.profile{padding:10px 0}.grid{grid-template-columns:1fr}.app{padding-right:var(--rail)}main{padding:25px 20px}.topbar{padding:0 20px}}
 @media(max-width:560px){.topbar{height:64px}.top-right .online{display:none}main{min-height:calc(100vh - 64px)}.welcome{padding:23px;min-height:160px}.welcome .status{display:none}h1{font-size:23px}.grid{gap:12px}.card{padding:17px}.quick-grid{grid-template-columns:1fr 1fr}.quick-item{padding:10px;gap:8px}}
+a.nav-item,a.quick-item{text-decoration:none}
+a.nav-item:hover{color:#dff8e9}
+.quick-item.link{transition:border-color .15s}
+.quick-item.link:hover{border-color:rgba(62,207,142,.4)}
+.quick-item.link small{color:var(--green)}
