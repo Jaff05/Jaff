@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="sv" data-page="kalender">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalender – Jaff</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <style>
+    :root{--red:#ef7777}
+    .c-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 28px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(115deg,rgba(20,29,23,.95),rgba(15,19,16,.96) 62%,rgba(17,23,19,.9))}
+    .c-head h1{font-size:30px}
+    .c-head h1 span{color:var(--green);font-weight:500}
+    .c-nav{display:flex;gap:6px}
+    .c-btn{height:34px;min-width:34px;padding:0 13px;border:1px solid var(--border2);border-radius:7px;background:rgba(16,19,17,.94);color:#cbd4ce;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .c-btn:hover{border-color:rgba(62,207,142,.4);color:#dff8e9}
+    .c-btn.pri{background:var(--green-bg);border-color:#287b55;color:#e8eee9;font-weight:600}
+    .c-btn[hidden]{display:none}
+    .c-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0}
+    .c-seg{display:flex;border:1px solid var(--border2);border-radius:7px;overflow:hidden}
+    .c-seg button{height:32px;padding:0 14px;border:0;background:rgba(16,19,17,.94);color:var(--muted);font-size:12px}
+    .c-seg button[aria-pressed=true]{background:var(--green-bg);color:#e8eee9}
+    #q{flex:1 1 180px;height:34px;padding:0 12px;border-radius:7px;background:#090b0a;border:1px solid var(--border2);outline:none;font-size:13px}
+    #q:focus{border-color:var(--green)}
+    .c-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+    .c-cal{background:rgba(16,19,17,.94);border:1px solid var(--border);border-radius:11px;padding:6px 10px 10px;min-width:0}
+    .mg{display:grid;grid-template-columns:30px repeat(7,minmax(0,1fr))}
+    .wh{font-size:11px;color:var(--dim);padding:8px 6px}
+    .wh.r{color:var(--red)}
+    .wn{font-size:10px;color:var(--dim);padding:10px 0 0 2px;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+    .day{min-height:104px;border-top:1px solid var(--border);border-left:1px solid var(--border);padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+    .day:nth-child(8n){border-right:1px solid var(--border)}
+    .day:hover{background:rgba(62,207,142,.04)}
+    .dn{font-size:12px;font-weight:600;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;flex:none;color:#cbd4ce}
+    .red .dn{color:var(--red)}
+    .now .dn{background:var(--green);color:#06140d}
+    .sel{background:rgba(62,207,142,.07);box-shadow:inset 0 0 0 1px rgba(62,207,142,.45)}
+    .out>*{opacity:.38}
+    .hn{font-size:10px;color:var(--red);line-height:1.2}
+    .chips{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .chip{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);color:#dce5de;border-radius:4px;padding:2px 6px;font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .chip b{font-weight:600;font-variant-numeric:tabular-nums}
+    .more{font-size:10px;color:var(--dim);padding-left:6px}
+    .c-side h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.03em}
+    .c-sub{font-size:11px;color:var(--dim);margin:4px 0 0}
+    .c-sub.r{color:var(--red)}
+    .c-side h3{font-size:12px;font-weight:600;margin:22px 0 0;padding-top:14px;border-top:1px solid var(--border);color:#cbd4ce}
+    .rows{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+    .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;text-align:left;width:100%;background:#0c0f0d;border:1px solid var(--border);border-left:3px solid var(--c);border-radius:7px;padding:9px 11px}
+    .row:hover{border-color:var(--border2);border-left-color:var(--c)}
+    .tm{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+    .tx b{display:block;font-size:12px;font-weight:600;color:#dce5de;overflow-wrap:anywhere}
+    .tx small{display:block;color:var(--dim);font-size:11px;overflow-wrap:anywhere}
+    .c-none{color:var(--dim);font-size:12px;margin:12px 0}
+    .ghost{height:34px;width:100%;border:1px dashed var(--border2);border-radius:7px;background:none;color:var(--muted);font-size:12px}
+    .ghost:hover{color:#dff8e9;border-color:rgba(62,207,142,.4)}
+    .lday{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 4px;border-top:1px solid var(--border)}
+    .lday:first-child{border-top:0}
+    .ld b{display:block;font-size:24px;font-weight:600;letter-spacing:-.04em;line-height:1.1}
+    .ld span{font-size:11px;color:var(--dim)}
+    .ld.r b,.ld.r span{color:var(--red)}
+    .lday .rows{margin:0}
+    .c-tip{margin-top:14px;color:var(--dim);font-size:10px}
+
+    #ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+    #modal{width:min(460px,100%);max-height:92vh;overflow:auto;background:#101311;border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 60px #000a;padding:22px}
+    #modal h2{margin:0 0 6px;font-size:15px;font-weight:600;letter-spacing:-.02em}
+    .f{display:grid;gap:6px;font-size:11px;color:var(--muted);margin-top:12px}
+    .f input,.f select,.f textarea{width:100%;height:38px;padding:0 12px;border-radius:7px;background:#090b0a;border:1px solid #354139;outline:none;font-size:13px;color:var(--text);font-family:inherit;color-scheme:dark}
+    .f textarea{height:72px;padding:9px 12px;resize:vertical}
+    .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--green)}
+    .two[hidden]{display:none}
+    .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+    .chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#cbd4ce;cursor:pointer}
+    .chk input{accent-color:var(--green);width:16px;height:16px}
+    .note{font-size:11px;color:var(--dim);margin:10px 0 0}
+    .err{font-size:11px;color:var(--red);margin:10px 0 0}
+    .err:empty{display:none}
+    .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+    .btn{border:1px solid var(--border2);background:transparent;color:#cbd4ce;border-radius:7px;padding:9px 16px;font-size:12px;font-weight:550}
+    .btn:hover{border-color:#4a5a50}
+    .btn.pri{border-color:#287b55;background:var(--green-bg);color:#e8eee9;font-weight:600}
+    .btn.del{margin-right:auto;color:var(--red);border-color:transparent}
+    .btn.del.sure{background:#2a1414;border-color:#7b2e2e}
+    .btn:disabled{opacity:.6;cursor:wait}
+    #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#2a1414;border:1px solid #7b2e2e;color:#ffb4b4;border-radius:8px;padding:9px 14px;font-size:12px;display:none}
+
+    @media(max-width:1100px){.c-wrap{grid-template-columns:minmax(0,1fr)}}
+    @media(max-width:600px){
+      .c-head{padding:18px}
+      .c-cal{padding:4px 4px 8px}
+      .mg{grid-template-columns:22px repeat(7,minmax(0,1fr))}
+      .wh{padding:8px 2px;text-align:center}
+      .day{min-height:56px;padding:3px 1px;align-items:center}
+      .chips{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px}
+      .chip{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:var(--c);font-size:0;pointer-events:none}
+      .more,.hn{display:none}
+      .lday{grid-template-columns:56px minmax(0,1fr);gap:10px}
+      .ld b{font-size:20px}
+      .row{grid-template-columns:58px minmax(0,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 2 4.8 13.1a.8.8 0 0 0 .6 1.3h5.1L9.7 22l9.5-12a.8.8 0 0 0-.6-1.3h-5.2L13.2 2Z"/></svg></span><span>Kalender</span></div>
+      <div class="top-right"><span class="online"><i class="dot"></i> Privat workspace</span><span class="avatar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span></div>
+    </header>
+    <main>
+      <div class="content">
+        <section class="c-head">
+          <div><div class="eyebrow">Kalender</div><h1 id="mname"></h1></div>
+          <div class="c-nav">
+            <button class="c-btn" id="prev" aria-label="Föregående månad">‹</button>
+            <button class="c-btn" id="tod">Idag</button>
+            <button class="c-btn" id="next" aria-label="Nästa månad">›</button>
+          </div>
+        </section>
+
+        <div class="c-bar">
+          <div class="c-seg"><button data-v="month">Månad</button><button data-v="list">Lista</button></div>
+          <input id="q" type="search" placeholder="Sök händelser" aria-label="Sök händelser">
+          <button class="c-btn pri" id="add">+ Ny händelse</button>
+        </div>
+
+        <div class="c-wrap">
+          <section class="c-cal" id="main" aria-live="polite"></section>
+          <aside class="card c-side" id="side"></aside>
+        </div>
+        <div class="c-tip">Klicka på en dag för att se den, dubbelklicka för att lägga till. Piltangenterna byter månad, N skapar ny händelse, T går till idag.</div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="rail" aria-label="Huvudmeny">
+    <div class="rail-brand"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 2 4.8 13.1a.8.8 0 0 0 .6 1.3h5.1L9.7 22l9.5-12a.8.8 0 0 0-.6-1.3h-5.2L13.2 2Z"/></svg></span><span>Jaff</span></div>
+    <div class="rail-label">Workspace</div>
+    <div class="nav">
+      <a class="nav-item" href="hem.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Översikt</span></a>
+      <a class="nav-item" href="projekt.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg><span>Projekt</span></a>
+      <a class="nav-item active" href="kalender.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Kalender</span></a>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg><span>Inställningar</span></div>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="rail-separator"></div>
+    <div class="profile"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><div><strong>Mitt konto</strong><small>Personligt</small></div></div>
+  </nav>
+
+  <div id="ov"><form id="modal" novalidate>
+    <h2 id="dt">Ny händelse</h2>
+    <label class="f">Titel<input id="fTitle" maxlength="120" autocomplete="off"></label>
+    <label class="f">Datum<input id="fDate" type="date"></label>
+    <label class="chk"><input id="fAll" type="checkbox"> Heldag</label>
+    <div class="two" id="times"><label class="f">Start<input id="fStart" type="time"></label><label class="f">Slut<input id="fEnd" type="time"></label></div>
+    <div class="two"><label class="f">Kategori<select id="fCat"></select></label><label class="f">Upprepa<select id="fRep"></select></label></div>
+    <label class="f">Anteckning<textarea id="fNote" maxlength="500"></textarea></label>
+    <p class="note" id="repNote" hidden>Ändringen gäller alla upprepningar.</p>
+    <p class="err" id="err"></p>
+    <div class="acts"><button type="button" class="btn del" id="del">Ta bort</button><button type="button" class="btn" id="cancel">Avbryt</button><button type="submit" class="btn pri" id="ok">Spara</button></div>
+  </form></div>
+  <div id="toast" role="alert"></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CATS = { jobb: ['Jobb', '#5b8cff'], privat: ['Privat', '#b07cf0'], skola: ['Skola', '#3fc1c9'], tran: ['Träning', '#f0a23b'], ovr: ['Övrigt', '#8b978f'] };
+  const REP = { '': 'Upprepas inte', w: 'Varje vecka', m: 'Varje månad', y: 'Varje år' };
+  const MON = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+  const WD = ['mån', 'tis', 'ons', 'tors', 'fre', 'lör', 'sön'];
+  const WDL = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const key = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parse = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+  const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const today = () => key(new Date());
+  const wk = (d) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); };
+
+  // Svenska röda dagar (påsk via Gauss algoritm)
+  const holC = {};
+  function hol(y) {
+    if (holC[y]) return holC[y];
+    const h = {}, put = (d, n) => { h[key(d)] = n; };
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      hh = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451),
+      mo = Math.floor((hh + l - 7 * m + 114) / 31), da = ((hh + l - 7 * m + 114) % 31) + 1, E = new Date(y, mo - 1, da);
+    [[0, 1, 'Nyårsdagen'], [0, 6, 'Trettondedag jul'], [4, 1, 'Första maj'], [5, 6, 'Nationaldagen'], [11, 24, 'Julafton'], [11, 25, 'Juldagen'], [11, 26, 'Annandag jul'], [11, 31, 'Nyårsafton']]
+      .forEach(([mm, dd, n]) => put(new Date(y, mm, dd), n));
+    put(addD(E, -2), 'Långfredagen'); put(E, 'Påskdagen'); put(addD(E, 1), 'Annandag påsk'); put(addD(E, 39), 'Kristi himmelsfärdsdag'); put(addD(E, 49), 'Pingstdagen');
+    for (let x = 19; x <= 25; x++) { const t = new Date(y, 5, x); if (t.getDay() === 5) { put(t, 'Midsommarafton'); put(addD(t, 1), 'Midsommardagen'); } }
+    for (let x = 31; x <= 37; x++) { const t = new Date(y, 9, x); if (t.getDay() === 6) put(t, 'Alla helgons dag'); }
+    return (holC[y] = h);
+  }
+
+  let toastT;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => (t.style.display = 'none'), 4000); }
+  const api = window.jaffApi;
+
+  let events = [], loaded = false;
+  let ui = {}; try { ui = JSON.parse(sessionStorage.getItem('jaff-kal-ui') || '{}'); } catch {}
+  let view = ui.view === 'list' ? 'list' : 'month', sel = ui.sel || today(), cur = ui.cur ? parse(ui.cur) : new Date(), q = '';
+  cur = new Date(cur.getFullYear(), cur.getMonth(), 1);
+  const keepUi = () => { try { sessionStorage.setItem('jaff-kal-ui', JSON.stringify({ view, sel, cur: key(cur) })); } catch {} };
+
+  function occurs(e, k) {
+    if (e.date === k) return true;
+    if (!e.repeat || k < e.date) return false;
+    const a = parse(e.date), b = parse(k);
+    if (e.repeat === 'w') return Math.round((b - a) / 864e5) % 7 === 0;
+    if (e.repeat === 'm') return a.getDate() === b.getDate();
+    if (e.repeat === 'y') return a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+    return false;
+  }
+  const match = (e) => !q || (e.title + ' ' + e.note).toLowerCase().includes(q);
+  const on = (k) => events.filter((e) => occurs(e, k) && match(e)).sort((a, b) => (b.allDay - a.allDay) || (a.start || '').localeCompare(b.start || ''));
+  const col = (e) => (CATS[e.cat] || CATS.ovr)[1];
+  const catName = (e) => (CATS[e.cat] || CATS.ovr)[0];
+
+  const chip = (e) => `<button class="chip" data-id="${e.id}" style="--c:${col(e)}" title="${esc(e.title)}">${e.allDay || !e.start ? '' : `<b>${esc(e.start)}</b> `}${esc(e.title)}</button>`;
+  const row = (e, label) => `<button class="row" data-id="${e.id}" style="--c:${col(e)}"><span class="tm">${label ?? (e.allDay ? 'Heldag' : esc(e.start || '–') + (e.end ? '–' + esc(e.end) : ''))}</span><span class="tx"><b>${esc(e.title)}</b><small>${catName(e)}${e.repeat ? ' · ' + REP[e.repeat] : ''}${e.note ? ' · ' + esc(e.note) : ''}</small></span></button>`;
+
+  function month() {
+    const y = cur.getFullYear(), m = cur.getMonth(), first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, start = addD(first, -off);
+    const rows = Math.ceil((off + new Date(y, m + 1, 0).getDate()) / 7), tk = today();
+    let h = '<div class="mg"><div class="wh"></div>' + WD.map((w, i) => `<div class="wh${i === 6 ? ' r' : ''}">${w}</div>`).join('');
+    for (let r = 0; r < rows; r++) {
+      const d0 = addD(start, r * 7);
+      h += `<div class="wn">v${wk(d0)}</div>`;
+      for (let i = 0; i < 7; i++) {
+        const d = addD(d0, i), k = key(d), H = hol(d.getFullYear())[k], ev = on(k);
+        const cls = ['day', d.getMonth() !== m && 'out', (i === 6 || H) && 'red', k === tk && 'now', k === sel && 'sel'].filter(Boolean).join(' ');
+        h += `<div class="${cls}" data-k="${k}" tabindex="0" role="button" aria-label="${d.getDate()} ${MON[d.getMonth()]}${H ? ', ' + H : ''}${ev.length ? ', ' + ev.length + ' händelser' : ''}"><span class="dn">${d.getDate()}</span>${H ? `<span class="hn">${H}</span>` : ''}<div class="chips">${ev.slice(0, 3).map(chip).join('')}${ev.length > 3 ? `<span class="more">+${ev.length - 3} till</span>` : ''}</div></div>`;
+      }
+    }
+    return h + '</div>';
+  }
+
+  function list() {
+    const from = parse(today()); let h = '', n = 0;
+    for (let i = 0; i < (q ? 365 : 90); i++) {
+      const d = addD(from, i), k = key(d), ev = on(k);
+      if (!ev.length) continue; n++;
+      const H = hol(d.getFullYear())[k], red = d.getDay() === 0 || H;
+      h += `<div class="lday"><div class="ld${red ? ' r' : ''}"><b>${d.getDate()}</b><span>${WD[(d.getDay() + 6) % 7]} ${MON[d.getMonth()].slice(0, 3)}${H ? '<br>' + H : ''}</span></div><div class="rows">${ev.map((e) => row(e)).join('')}</div></div>`;
+    }
+    if (n) return h;
+    return `<p class="c-none" style="padding:8px">${!loaded ? 'Laddar…' : q ? 'Inget matchar din sökning det närmaste året.' : 'Inget inplanerat de kommande 90 dagarna.'}</p>`;
+  }
+
+  function side() {
+    const d = parse(sel), H = hol(d.getFullYear())[sel], ev = on(sel);
+    let h = `<h2>${cap(WDL[d.getDay()])} ${d.getDate()} ${MON[d.getMonth()]}</h2>`;
+    h += H ? `<p class="c-sub r">${H}</p>` : `<p class="c-sub">Vecka ${wk(d)}${sel === today() ? ' · idag' : ''}</p>`;
+    h += ev.length ? `<div class="rows">${ev.map((e) => row(e)).join('')}</div>` : `<p class="c-none">${loaded ? 'Inget inplanerat.' : 'Laddar…'}</p>`;
+    h += '<button class="ghost" id="addDay">+ Lägg till den här dagen</button><h3>Härnäst</h3>';
+    const up = [], t = parse(today()), now = new Date().toTimeString().slice(0, 5);
+    for (let i = 0; i < 60 && up.length < 6; i++) {
+      const k = key(addD(t, i));
+      on(k).forEach((e) => { if (up.length < 6 && !(i === 0 && !e.allDay && e.start && (e.end || e.start) < now)) up.push([e, k]); });
+    }
+    h += up.length
+      ? `<div class="rows">${up.map(([e, k]) => { const x = parse(k); return row(e, k === today() ? 'Idag' : `${x.getDate()} ${MON[x.getMonth()].slice(0, 3)}`); }).join('')}</div>`
+      : '<p class="c-none">Inget de närmaste 60 dagarna.</p>';
+    return h;
+  }
+
+  function render() {
+    $('mname').innerHTML = view === 'month' ? `${cap(MON[cur.getMonth()])} <span>${cur.getFullYear()}</span>` : 'Kommande';
+    document.querySelectorAll('.c-seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === view));
+    $('prev').hidden = $('next').hidden = view !== 'month';
+    $('main').innerHTML = view === 'month' ? month() : list();
+    $('side').innerHTML = side();
+    keepUi();
+  }
+
+  /* ---- redigeringsruta ---- */
+  $('fCat').innerHTML = Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+  $('fRep').innerHTML = Object.entries(REP).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  let editing = null, sure = false, busy = false;
+  function openDlg(e, k) {
+    editing = e || null; sure = false;
+    $('dt').textContent = e ? 'Redigera händelse' : 'Ny händelse';
+    $('fTitle').value = e ? e.title : ''; $('fDate').value = e ? e.date : (k || sel);
+    $('fAll').checked = e ? !!e.allDay : false; $('fStart').value = e ? e.start : ''; $('fEnd').value = e ? e.end : '';
+    $('fCat').value = e ? e.cat : 'privat'; $('fRep').value = e ? e.repeat : ''; $('fNote').value = e ? e.note : '';
+    $('del').hidden = !e; $('del').textContent = 'Ta bort'; $('del').classList.remove('sure');
+    $('repNote').hidden = !(e && e.repeat); $('err').textContent = '';
+    $('times').hidden = $('fAll').checked;
+    $('ov').style.display = 'flex'; setTimeout(() => $('fTitle').focus(), 0);
+  }
+  const closeDlg = () => { $('ov').style.display = 'none'; };
+  const isOpen = () => $('ov').style.display === 'flex';
+  $('fAll').addEventListener('change', () => { $('times').hidden = $('fAll').checked; });
+  $('cancel').addEventListener('click', closeDlg);
+  $('ov').addEventListener('pointerdown', (e) => { if (e.target === $('ov')) closeDlg(); });
+
+  $('del').addEventListener('click', async () => {
+    if (!editing || busy) return;
+    if (!sure) { sure = true; $('del').textContent = 'Säker? Ta bort'; $('del').classList.add('sure'); return; }
+    busy = true;
+    try { await api('DELETE', '/api/events/' + editing.id); events = events.filter((x) => x !== editing); closeDlg(); render(); }
+    catch (err) { $('err').textContent = err.message; }
+    busy = false;
+  });
+
+  $('modal').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (busy) return;
+    const all = $('fAll').checked;
+    const body = { title: $('fTitle').value.trim(), date: $('fDate').value, allDay: all, start: all ? '' : $('fStart').value, end: all ? '' : $('fEnd').value, cat: $('fCat').value, repeat: $('fRep').value, note: $('fNote').value.trim() };
+    if (!body.title) { $('err').textContent = 'Skriv en titel.'; $('fTitle').focus(); return; }
+    if (!/^\d{4}-\d\d-\d\d$/.test(body.date)) { $('err').textContent = 'Välj ett datum.'; return; }
+    if (body.start && body.end && body.end < body.start) { $('err').textContent = 'Sluttiden ligger före starttiden.'; return; }
+    busy = true; $('ok').disabled = true;
+    try {
+      if (editing) Object.assign(editing, await api('PUT', '/api/events/' + editing.id, body));
+      else events.push(await api('POST', '/api/events', body));
+      sel = body.date; const d = parse(body.date);
+      if (view === 'month') cur = new Date(d.getFullYear(), d.getMonth(), 1);
+      closeDlg(); render();
+    } catch (err) { $('err').textContent = err.message; }
+    busy = false; $('ok').disabled = false;
+  });
+
+  /* ---- navigering ---- */
+  const go = (n) => { cur = new Date(cur.getFullYear(), cur.getMonth() + n, 1); render(); };
+  $('prev').addEventListener('click', () => go(-1));
+  $('next').addEventListener('click', () => go(1));
+  $('tod').addEventListener('click', () => { const t = new Date(); cur = new Date(t.getFullYear(), t.getMonth(), 1); sel = today(); render(); });
+  $('add').addEventListener('click', () => openDlg(null, sel));
+  document.querySelectorAll('.c-seg button').forEach((b) => b.addEventListener('click', () => { view = b.dataset.v; render(); }));
+  $('q').addEventListener('input', (e) => { q = e.target.value.trim().toLowerCase(); render(); });
+  document.querySelector('.content').addEventListener('click', (ev) => {
+    if (ev.target.closest('#addDay')) return openDlg(null, sel);
+    const it = ev.target.closest('.chip,.row');
+    if (it) { const e = events.find((x) => String(x.id) === it.dataset.id); if (e) openDlg(e); return; }
+    const day = ev.target.closest('.day');
+    if (day) { sel = day.dataset.k; render(); }
+  });
+  document.querySelector('.content').addEventListener('dblclick', (ev) => {
+    const day = ev.target.closest('.day');
+    if (day && !ev.target.closest('.chip')) openDlg(null, day.dataset.k);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (isOpen()) { if (ev.key === 'Escape') closeDlg(); return; }
+    if (ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('day')) {
+      sel = ev.target.dataset.k; render();
+      const n = document.querySelector(`.day[data-k="${sel}"]`); if (n) n.focus(); return;
+    }
+    const tag = (ev.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === 'ArrowLeft' && view === 'month') go(-1);
+    else if (ev.key === 'ArrowRight' && view === 'month') go(1);
+    else if (ev.key === 't' || ev.key === 'T') $('tod').click();
+    else if (ev.key === 'n' || ev.key === 'N') { ev.preventDefault(); openDlg(null, sel); }
+  });
+
+  render();
+  api('GET', '/api/events')
+    .then((list) => { events = list; loaded = true; render(); })
+    .catch((e) => { loaded = true; render(); toast(e.message); });
+})();
+</script>
+</body>
+</html>

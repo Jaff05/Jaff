@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="sv" data-page="hem">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Översikt – Jaff</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 2 4.8 13.1a.8.8 0 0 0 .6 1.3h5.1L9.7 22l9.5-12a.8.8 0 0 0-.6-1.3h-5.2L13.2 2Z"/></svg></span><span>Jaff</span></div>
+      <div class="top-right"><span class="online"><i class="dot"></i> Privat workspace</span><span class="avatar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span></div>
+    </header>
+    <main>
+      <div class="content">
+        <section class="welcome">
+          <div class="welcome-copy">
+            <div class="welcome-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z"/></svg></div>
+            <div class="eyebrow">Personlig kontrollpanel</div>
+            <h1>Din översikt</h1>
+            <p class="subtitle">En samlad plats för dina saker och projekt.</p>
+          </div>
+          <div class="status"><i class="dot"></i> Workspace aktivt</div>
+        </section>
+
+        <div class="grid">
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Senaste aktivitet</div>
+              <span class="card-caption">Översikt</span>
+            </div>
+            <div class="empty">
+              <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+              <strong>Inget att visa ännu</strong>
+              <span>Det du arbetar med kan visas här senare.</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m13 2-3 8h8L8 22l3-9H4l9-11Z"/></svg>Dina ytor</div>
+              <span class="card-caption">Kommer senare</span>
+            </div>
+            <div class="quick-grid">
+              <a class="quick-item link" href="projekt.html"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg></span><span><strong>Projekt</strong><small>Öppna</small></span></a>
+              <a class="quick-item link" href="kalender.html"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span><strong>Kalender</strong><small>Öppna</small></span></a>
+              <div class="quick-item"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></span><span><strong>Personligt</strong><small>Inte aktiverat</small></span></div>
+              <div class="quick-item"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h17M8 15l4-4 3 2 5-7"/></svg></span><span><strong>Statistik</strong><small>Inte aktiverat</small></span></div>
+            </div>
+          </section>
+        </div>
+        <div class="bottom-note">Jaff · Personligt workspace</div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="rail" aria-label="Huvudmeny">
+    <div class="rail-brand"><span class="brand-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 2 4.8 13.1a.8.8 0 0 0 .6 1.3h5.1L9.7 22l9.5-12a.8.8 0 0 0-.6-1.3h-5.2L13.2 2Z"/></svg></span><span>Jaff</span></div>
+    <div class="rail-label">Workspace</div>
+    <div class="nav">
+      <a class="nav-item active" href="hem.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Översikt</span></a>
+      <a class="nav-item" href="projekt.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/></svg><span>Projekt</span></a>
+      <a class="nav-item" href="kalender.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>Kalender</span></a>
+      <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z"/></svg><span>Inställningar</span></div>
+    </div>
+    <div class="nav-spacer"></div>
+    <div class="rail-separator"></div>
+    <div class="profile"><span class="profile-avatar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><div><strong>Mitt konto</strong><small>Personligt</small></div></div>
+  </nav>
+</body>
+</html>
