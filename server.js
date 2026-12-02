@@ -2,25 +2,31 @@ require('dotenv').config();
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const { createClient } = require('@supabase/supabase-js');
 
-const { SUPABASE_URL, SUPABASE_SERVICE_KEY, USERNAME_PEPPER, JWT_SECRET, PORT = 3000 } = process.env;
-if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !USERNAME_PEPPER || !JWT_SECRET) {
-  console.error('Fyll i alla värden i .env (se .env.example).');
+const { SUPABASE_URL, SUPABASE_SERVICE_KEY, JWT_SECRET, PORT = 3000 } = process.env;
+if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !JWT_SECRET) {
+  console.error('Saknar SUPABASE_URL, SUPABASE_SERVICE_KEY eller JWT_SECRET (se .env.example / Render → Environment).');
   process.exit(1);
 }
 
 const db = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, { auth: { persistSession: false } });
-const hashUser = (u) =>
-  crypto.createHmac('sha256', USERNAME_PEPPER).update(String(u).trim().toLowerCase()).digest('hex');
-const DUMMY = bcrypt.hashSync('dummy-lösenord', 12); // jämn svarstid även när användaren saknas
+
+// Jämför två strängar i konstant tid (hashar först så längderna blir lika)
+const safeEqual = (a, b) => {
+  const ha = crypto.createHash('sha256').update(String(a)).digest();
+  const hb = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+};
+// Gör så att % och _ i användarnamnet tas bokstavligt i ilike
+const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Render ligger bakom en proxy – krävs för rate limit + https
 app.use(express.json({ limit: '2kb' }));
 app.use(cookieParser());
 app.use((req, res, next) => {
@@ -43,19 +49,29 @@ const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHead
 
 app.post('/api/login', loginLimiter, async (req, res) => {
   const { username, password } = req.body || {};
-  if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || password.length > 200) {
+  if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password || password.length > 200) {
     return res.status(400).json({ error: 'Fyll i användarnamn och lösenord.' });
   }
-  const { data, error } = await db
-    .from('app_users').select('password_hash').eq('username_hash', hashUser(username)).maybeSingle();
-  if (error) { console.error(error.message); return res.status(500).json({ error: 'Något gick fel. Försök igen.' }); }
 
-  const ok = await bcrypt.compare(password, data ? data.password_hash : DUMMY);
+  // Användarnamnet matchas utan hänsyn till stora/små bokstäver
+  const { data, error } = await db
+    .from('app_users')
+    .select('password')
+    .ilike('username', escapeLike(username.trim()))
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Supabase-fel:', error.message);
+    return res.status(500).json({ error: 'Något gick fel. Försök igen.' });
+  }
+
+  const ok = data ? safeEqual(password, data.password) : safeEqual(password, crypto.randomBytes(16).toString('hex'));
   if (!data || !ok) return res.status(401).json({ error: 'Fel användarnamn eller lösenord.' });
 
   const token = jwt.sign({ ok: true }, JWT_SECRET, { expiresIn: '8h' });
   res.cookie('session', token, {
-    httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 3600 * 1000,
+    httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8 * 3600 * 1000,
   });
   res.json({ ok: true });
 });
