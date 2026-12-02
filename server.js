@@ -168,6 +168,77 @@ projects.delete('/:id', wrap(async (req, res) => {
 app.use('/api/projects', projects);
 app.get('/projekt', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'private', 'projekt.html')));
 
+
+// ---------- Kalender ----------
+const EV_COLS = 'id, title, event_date, all_day, start_time, end_time, category, recur, note';
+const EV_CATS = ['jobb', 'privat', 'skola', 'tran', 'ovr'];
+const EV_RECUR = ['', 'w', 'm', 'y'];
+const evToClient = (r) => ({
+  id: r.id, title: r.title, date: r.event_date, allDay: r.all_day, start: r.start_time, end: r.end_time,
+  cat: r.category, repeat: r.recur, note: r.note,
+});
+
+// Validerar en hel händelse. Returnerar { fields } eller { error }.
+function parseEvent(b) {
+  if (!b || typeof b !== 'object') return { error: 'Ogiltig data.' };
+  const title = typeof b.title === 'string' ? b.title.trim().slice(0, 120) : '';
+  if (!title) return { error: 'Skriv en titel.' };
+  const date = typeof b.date === 'string' ? b.date : '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (!d || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return { error: 'Ogiltigt datum.' };
+  const allDay = b.allDay === true;
+  const time = (v) => (v === '' || v == null ? '' : typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : null);
+  const start = allDay ? '' : time(b.start), end = allDay ? '' : time(b.end);
+  if (start === null || end === null) return { error: 'Ogiltig tid.' };
+  if (start && end && end < start) return { error: 'Sluttiden ligger före starttiden.' };
+  const category = EV_CATS.includes(b.cat) ? b.cat : 'ovr';
+  const recur = EV_RECUR.includes(b.repeat) ? b.repeat : '';
+  const note = typeof b.note === 'string' ? b.note.trim().slice(0, 500) : '';
+  return { fields: { title, event_date: date, all_day: allDay, start_time: start, end_time: end, category, recur, note } };
+}
+
+const events = express.Router();
+events.use(requireUser, express.json({ limit: '20kb' }));
+
+events.get('/', wrap(async (req, res) => {
+  const { data, error } = await db.from('events').select(EV_COLS).eq('user_id', req.uid).order('event_date').order('id');
+  if (error) throw error;
+  res.json(data.map(evToClient));
+}));
+
+events.post('/', wrap(async (req, res) => {
+  const { fields, error: bad } = parseEvent(req.body);
+  if (bad) return res.status(400).json({ error: bad });
+  const { data, error } = await db.from('events').insert({ ...fields, user_id: req.uid }).select(EV_COLS).single();
+  if (error) throw error;
+  res.status(201).json(evToClient(data));
+}));
+
+events.put('/:id', wrap(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.sendStatus(400);
+  const { fields, error: bad } = parseEvent(req.body);
+  if (bad) return res.status(400).json({ error: bad });
+  const { data, error } = await db.from('events')
+    .update({ ...fields, updated_at: new Date().toISOString() })
+    .eq('id', id).eq('user_id', req.uid).select(EV_COLS).maybeSingle();
+  if (error) throw error;
+  if (!data) return res.sendStatus(404);
+  res.json(evToClient(data));
+}));
+
+events.delete('/:id', wrap(async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.sendStatus(400);
+  const { error } = await db.from('events').delete().eq('id', id).eq('user_id', req.uid);
+  if (error) throw error;
+  res.json({ ok: true });
+}));
+
+app.use('/api/events', events);
+app.get('/kalender', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'private', 'kalender.html')));
+
 app.get('/hem', requireAuth, (req, res) => res.sendFile(path.join(__dirname, 'private', 'hem.html')));
 app.get('/', (req, res, next) => (isAuthed(req) ? res.redirect('/hem') : next()));
 app.use(express.static(path.join(__dirname, 'public')));
